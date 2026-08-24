@@ -1,30 +1,47 @@
-name: Terraform Plan
+name: Terraform CI/CD
 
 on:
   push:
     branches:
       - main
+
   workflow_dispatch:
 
 jobs:
-  terraform-plan:
+  terraform:
     runs-on: self-hosted
 
     steps:
+      # 1. Checkout
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      # 2. Azure Login Check
       - name: Check Azure Login
+        shell: powershell
         run: az account show --output table
 
+      # 3. Terraform Version
       - name: Terraform Version
+        shell: powershell
         run: terraform version
 
+      # 4. Terraform Init
       - name: Terraform Init
+        shell: powershell
         run: terraform init
 
+      # 5. Terraform Validate
       - name: Terraform Validate
+        shell: powershell
         run: terraform validate
 
+      # 6. Terraform Plan
       - name: Terraform Plan
+        shell: powershell
         run: terraform plan -out=tfplan
+
+      # 7. Terraform Apply
+      - name: Terraform Apply
+        shell: powershell
+        run: terraform apply -auto-approve tfplan
